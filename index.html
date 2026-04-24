@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+  <!-- PWA 설정 -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="건강일지">
+  <meta name="theme-color" content="#C4633A">
+  <link rel="apple-touch-icon" href="icon.png">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>채원이의 건강한 하루하루</title>
+
+<style>
+  :root {
+    --cream: #F9F5EE; --warm-white: #FDFAF5; --ink: #1A1410;
+    --brown: #5C3D2E; --terracotta: #C4633A; --sage: #6B8F71;
+    --dusty-rose: #C4866A; --gold: #B8860B;
+    --light-sage: #E8F0E9; --light-rose: #F5EDE8; --light-gold: #FBF4E0;
+    --border: #D4C5B0; --muted: #8B7D6B;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--cream); color: var(--ink); font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', 'NanumGothic', sans-serif; font-weight: 300; line-height: 1.8; }
+
+  .cover { min-height: 100vh; background: var(--ink); display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 60px 40px; position: relative; overflow: hidden; }
+  .cover::before { content: ''; position: absolute; top: -100px; right: -100px; width: 500px; height: 500px; border-radius: 50%; background: radial-gradient(circle, rgba(196,99,58,0.15) 0%, transparent 70%); }
+  .cover::after { content: ''; position: absolute; bottom: -80px; left: -80px; width: 400px; height: 400px; border-radius: 50%; background: radial-gradient(circle, rgba(107,143,113,0.12) 0%, transparent 70%); }
+  .cover-inner { text-align: center; position: relative; z-index: 1; max-width: 680px; }
+  .cover-label { font-size: 11px; letter-spacing: 4px; color: var(--terracotta); text-transform: uppercase; margin-bottom: 24px; font-weight: 500; }
+  .cover-title { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', 'NanumGothic', sans-serif; font-size: clamp(36px, 6vw, 58px); color: var(--cream); line-height: 1.25; margin-bottom: 16px; font-weight: 600; }
+  .cover-title em { font-style: italic; color: var(--dusty-rose); font-family: 'Georgia', serif; }
+  .cover-subtitle { font-size: 14px; color: #9B8E82; margin-bottom: 48px; font-weight: 300; letter-spacing: 1px; }
+  .cover-divider { width: 60px; height: 1px; background: var(--terracotta); margin: 0 auto 40px; }
+  .cover-profile { display: inline-flex; gap: 36px; border: 1px solid rgba(255,255,255,0.1); border-radius: 2px; padding: 24px 36px; background: rgba(255,255,255,0.04); flex-wrap: wrap; justify-content: center; }
+  .profile-item { text-align: center; }
+  .profile-item .label { font-size: 10px; letter-spacing: 3px; color: #6B5E52; text-transform: uppercase; display: block; margin-bottom: 6px; }
+  .profile-item .value { font-size: 14px; color: var(--cream); font-weight: 400; }
+  .cover-warning { margin-top: 48px; font-size: 11px; color: #5C5048; max-width: 400px; line-height: 1.7; }
+
+  .toc { background: var(--warm-white); padding: 80px 40px; border-bottom: 1px solid var(--border); }
+  .toc-inner { max-width: 720px; margin: 0 auto; }
+  .section-label { font-size: 10px; letter-spacing: 4px; color: var(--muted); text-transform: uppercase; margin-bottom: 32px; font-weight: 500; }
+  .toc-title { font-family: 'Georgia', serif; font-size: 28px; margin-bottom: 32px; color: var(--brown); }
+  .toc-list { display: flex; flex-direction: column; gap: 10px; }
+  .toc-item { display: flex; align-items: center; gap: 16px; padding: 18px 22px; border: 1px solid var(--border); border-radius: 4px; background: var(--cream); font-size: 16px; font-weight: 600; color: var(--brown); cursor: pointer; transition: all 0.2s; text-decoration: none; }
+  .toc-item:hover { background: var(--light-rose); border-color: var(--dusty-rose); transform: translateX(5px); }
+  .toc-num { font-size: 12px; color: var(--terracotta); min-width: 28px; font-weight: 700; letter-spacing: 1px; }
+  .toc-arrow { margin-left: auto; color: var(--muted); font-size: 14px; }
+
+  .page { max-width: 860px; margin: 0 auto; padding: 80px 40px; }
+  .strip { background: var(--brown); color: var(--cream); padding: 16px 40px; font-size: 11px; letter-spacing: 4px; text-transform: uppercase; font-weight: 500; }
+
+  .section-header { display: flex; align-items: flex-start; gap: 24px; margin-bottom: 40px; padding-bottom: 32px; border-bottom: 1px solid var(--border); }
+  .section-icon { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; margin-top: 4px; }
+  .icon-red { background: #FDEEE8; } .icon-sage { background: var(--light-sage); } .icon-gold { background: var(--light-gold); }
+  .icon-rose { background: var(--light-rose); } .icon-blue { background: #E8EEF5; } .icon-purple { background: #F0EBF5; } .icon-teal { background: #E5F2F2; } .icon-green { background: #DFF2E1; }
+  .section-title-wrap .eyebrow { font-size: 10px; letter-spacing: 4px; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; font-weight: 500; }
+  .section-title-wrap h2 { font-family: 'Georgia', serif; font-size: 30px; color: var(--brown); line-height: 1.2; }
+
+  .alert { padding: 20px 24px; border-radius: 4px; margin-bottom: 32px; border-left: 3px solid; font-size: 14px; line-height: 1.7; }
+  .alert-red { background: #FDF2EE; border-color: var(--terracotta); color: #7A3520; }
+  .alert-sage { background: var(--light-sage); border-color: var(--sage); color: #2D4F32; }
+  .alert-gold { background: var(--light-gold); border-color: var(--gold); color: #5C4200; }
+  .alert strong { font-weight: 600; }
+
+  .cards { display: grid; gap: 16px; margin-bottom: 32px; }
+  .cards-2 { grid-template-columns: 1fr 1fr; }
+  .cards-3 { grid-template-columns: 1fr 1fr 1fr; }
+  @media (max-width: 640px) { .cards-2, .cards-3 { grid-template-columns: 1fr; } }
+  .card { background: var(--warm-white); border: 1px solid var(--border); border-radius: 6px; padding: 24px; }
+  .card-title { font-size: 13px; font-weight: 600; color: var(--brown); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .card ul { list-style: none; padding: 0; }
+  .card ul li { font-size: 13.5px; padding: 7px 0; border-bottom: 1px solid #EDE6DC; color: var(--ink); display: flex; gap: 8px; align-items: flex-start; line-height: 1.6; }
+  .card ul li:last-child { border-bottom: none; }
+  .dot { color: var(--terracotta); font-size: 18px; line-height: 1.3; flex-shrink: 0; }
+  .dot-sage { color: var(--sage); } .dot-gold { color: var(--gold); }
+
+  .do-dont { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 32px; }
+  @media (max-width: 580px) { .do-dont { grid-template-columns: 1fr; } }
+  .do-card { background: #F0F7F1; border: 1px solid #B8D4BC; border-radius: 6px; padding: 24px; }
+  .dont-card { background: #FBF0ED; border: 1px solid #E8B8A8; border-radius: 6px; padding: 24px; }
+  .do-card .card-title { color: #2D6B38; } .dont-card .card-title { color: #8B3020; }
+  .do-card ul li { border-color: #C8E0CB; } .dont-card ul li { border-color: #EECFC6; }
+
+  .food-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 24px; }
+  @media (max-width: 600px) { .food-grid { grid-template-columns: 1fr 1fr; } }
+  .food-tag { padding: 10px 14px; border-radius: 4px; font-size: 13px; text-align: center; font-weight: 400; line-height: 1.4; }
+  .food-good { background: var(--light-sage); color: #1E4D26; border: 1px solid #B0CDB4; }
+  .food-bad { background: #FDEEE8; color: #7A3520; border: 1px solid #E8B8A8; }
+  .food-ok { background: var(--light-gold); color: #5C4200; border: 1px solid #D4B870; }
+
+  .stat-row { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 32px; }
+  .stat-box { flex: 1; min-width: 140px; background: var(--warm-white); border: 1px solid var(--border); border-radius: 6px; padding: 20px; text-align: center; }
+  .stat-num { font-family: 'Georgia', serif; font-size: 36px; color: var(--terracotta); line-height: 1; margin-bottom: 6px; }
+  .stat-unit { font-size: 13px; color: var(--muted); }
+
+  .personal-note { background: var(--ink); color: var(--cream); border-radius: 6px; padding: 28px 32px; margin-bottom: 32px; position: relative; overflow: hidden; }
+  .personal-note::before { content: '★'; position: absolute; right: 20px; top: 16px; font-size: 60px; color: rgba(255,255,255,0.04); }
+  .personal-note .note-label { font-size: 10px; letter-spacing: 3px; color: var(--dusty-rose); text-transform: uppercase; margin-bottom: 10px; font-weight: 600; }
+  .personal-note p { font-size: 14px; line-height: 1.8; color: #C8BDB3; }
+  .personal-note strong { color: var(--cream); }
+
+  .checklist { display: grid; gap: 8px; margin-bottom: 24px; }
+  .check-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; background: var(--warm-white); border: 1px solid var(--border); border-radius: 4px; font-size: 13.5px; line-height: 1.6; }
+  .check-icon { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; margin-top: 1px; font-weight: 700; }
+  .check-green { background: var(--sage); color: white; }
+  .check-red { background: var(--terracotta); color: white; }
+  .check-gold { background: var(--gold); color: white; }
+
+  /* 영양제 카드 */
+  .supp-grid { display: grid; gap: 14px; margin-bottom: 32px; }
+  .supp-card { border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+  .supp-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; }
+  .supp-header-good { background: #2D6B38; }
+  .supp-header-caution { background: #8B6A00; }
+  .supp-header-danger { background: #8B2500; }
+  .supp-name { font-size: 15px; font-weight: 700; color: white; }
+  .supp-dose { font-size: 12px; color: rgba(255,255,255,0.75); background: rgba(255,255,255,0.15); padding: 3px 10px; border-radius: 20px; white-space: nowrap; }
+  .supp-body { background: var(--warm-white); padding: 16px 20px; display: grid; gap: 6px; }
+  .supp-reason { font-size: 13.5px; color: var(--ink); line-height: 1.6; }
+  .supp-warn { font-size: 12.5px; color: #7A3520; background: #FDF2EE; padding: 7px 12px; border-radius: 4px; border-left: 2px solid var(--terracotta); }
+  .supp-tip { font-size: 12.5px; color: #2D4F32; background: var(--light-sage); padding: 7px 12px; border-radius: 4px; border-left: 2px solid var(--sage); }
+
+  /* 검사 카드 */
+  .exam-card { background: var(--warm-white); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 20px; overflow: hidden; }
+  .exam-header { display: flex; align-items: center; gap: 14px; padding: 18px 24px; background: var(--ink); color: var(--cream); }
+  .exam-icon { font-size: 22px; flex-shrink: 0; }
+  .exam-name { font-size: 16px; font-weight: 600; }
+  .exam-sub { font-size: 12px; color: #9B8E82; margin-top: 2px; }
+  .exam-body { padding: 20px 24px; display: grid; gap: 12px; }
+  .exam-why { font-size: 13.5px; line-height: 1.7; color: #4A3828; padding: 12px 14px; background: var(--light-gold); border-radius: 4px; border-left: 3px solid var(--gold); }
+  .exam-why strong { color: var(--brown); }
+  .exam-ranges { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+  @media (max-width: 540px) { .exam-ranges { grid-template-columns: 1fr; } }
+  .range-box { border-radius: 6px; padding: 12px 14px; text-align: center; }
+  .range-good { background: #EAF5EC; border: 1px solid #9FCC9F; }
+  .range-warn { background: #FFF8E1; border: 1px solid #FFD54F; }
+  .range-danger { background: #FDE8E6; border: 1px solid #E57373; }
+  .range-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; font-weight: 700; margin-bottom: 5px; }
+  .range-good .range-label { color: #2E7D32; } .range-warn .range-label { color: #F57F17; } .range-danger .range-label { color: #C62828; }
+  .range-value { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .range-desc { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+
+  /* 병원 카드 */
+  .hospital-card { background: var(--warm-white); border: 1px solid var(--border); border-radius: 8px; padding: 24px; margin-bottom: 16px; }
+  .hospital-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .hospital-name { font-size: 17px; font-weight: 700; color: var(--brown); }
+  .hospital-badge { font-size: 10px; letter-spacing: 1px; background: var(--ink); color: var(--cream); padding: 4px 10px; border-radius: 20px; font-weight: 500; white-space: nowrap; flex-shrink: 0; }
+  .hospital-info { display: grid; gap: 6px; font-size: 13.5px; color: var(--ink); line-height: 1.6; }
+  .hospital-info span { display: flex; gap: 8px; align-items: flex-start; }
+  .hospital-tip { margin-top: 12px; padding: 10px 14px; background: var(--light-sage); border-radius: 4px; font-size: 13px; color: #2D4F32; border-left: 3px solid var(--sage); }
+
+  /* 타임라인 */
+  .timeline { position: relative; padding-left: 28px; margin-bottom: 32px; }
+  .timeline::before { content: ''; position: absolute; left: 8px; top: 0; bottom: 0; width: 1px; background: var(--border); }
+  .timeline-item { position: relative; margin-bottom: 20px; padding: 16px 20px; background: var(--warm-white); border: 1px solid var(--border); border-radius: 4px; }
+  .timeline-item::before { content: ''; position: absolute; left: -24px; top: 20px; width: 8px; height: 8px; border-radius: 50%; background: var(--terracotta); border: 2px solid var(--cream); }
+  .timeline-time { font-size: 11px; letter-spacing: 2px; color: var(--terracotta); font-weight: 600; text-transform: uppercase; margin-bottom: 6px; }
+  .timeline-content { font-size: 13.5px; color: var(--ink); line-height: 1.7; }
+
+  .highlight { background: var(--light-gold); border-radius: 3px; padding: 2px 6px; font-weight: 500; color: #5C4200; }
+
+  footer { background: var(--ink); color: #5C5048; text-align: center; padding: 40px; font-size: 12px; line-height: 1.8; }
+  footer strong { color: #9B8E82; }
+  @media (max-width: 480px) { .page { padding: 48px 24px; } .section-header { flex-direction: column; } .strip { padding: 14px 24px; } }
+</style>
+
+<style>
+@media print {
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .cover { min-height: auto; padding: 40px; page-break-after: always; }
+  .strip { -webkit-print-color-adjust: exact; }
+  .page { padding: 30px 20px; }
+  .toc { page-break-after: always; }
+}
+@page { margin: 12mm; size: A4; }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="cover">
+  <div class="cover-inner">
+    <div class="cover-label">Personal Health Guide · 2026</div>
+    <h1 class="cover-title">채원이의<br>건강한 <em>하루하루</em></h1>
+    <div class="cover-subtitle">ADPKD 맞춤 종합 생활지침서</div>
+    <div class="cover-divider"></div>
+    <div class="cover-profile">
+      <div class="profile-item"><span class="label">나이</span><span class="value">만 36세 (1989.05)</span></div>
+      <div class="profile-item"><span class="label">신체</span><span class="value">167cm · 50kg</span></div>
+      <div class="profile-item"><span class="label">직업</span><span class="value">사무직 엔지니어</span></div>
+      <div class="profile-item"><span class="label">질환</span><span class="value">ADPKD (유전성)</span></div>
+    </div>
+    <p class="cover-warning">본 지침서는 일반적인 건강 정보를 제공하며, 의료 전문가의 진단 및 처방을 대체하지 않습니다. 치료 방침은 반드시 담당 신장내과 전문의와 상담하십시오.</p>
+  </div>
+</div>
+
+<!-- TOC -->
+<div class="toc">
+  <div class="toc-inner">
+    <div class="section-label">목차</div>
+    <div class="toc-title">이 지침서에서 다루는 내용</div>
+    <div class="toc-list">
+      <a href="#understanding" class="toc-item"><span class="toc-num">01</span>질환 이해하기 — ADPKD란 무엇인가<span class="toc-arrow">→</span></a>
+      <a href="#dodonts" class="toc-item"><span class="toc-num">02</span>반드시 지켜야 할 핵심 생활수칙<span class="toc-arrow">→</span></a>
+      <a href="#water" class="toc-item"><span class="toc-num">03</span>수분 섭취 — 가장 중요한 습관<span class="toc-arrow">→</span></a>
+      <a href="#food" class="toc-item"><span class="toc-num">04</span>식사 &amp; 영양 관리<span class="toc-arrow">→</span></a>
+      <a href="#supplements" class="toc-item"><span class="toc-num">05</span>영양제 가이드<span class="toc-arrow">→</span></a>
+      <a href="#exercise" class="toc-item"><span class="toc-num">06</span>운동 지침<span class="toc-arrow">→</span></a>
+      <a href="#sleep" class="toc-item"><span class="toc-num">07</span>수면 관리<span class="toc-arrow">→</span></a>
+      <a href="#stress" class="toc-item"><span class="toc-num">08</span>스트레스 관리<span class="toc-arrow">→</span></a>
+      <a href="#alcohol" class="toc-item"><span class="toc-num">09</span>음주 지침<span class="toc-arrow">→</span></a>
+      <a href="#checkup" class="toc-item"><span class="toc-num">10</span>정기 검진 &amp; 검사 항목 상세 설명<span class="toc-arrow">→</span></a>
+      <a href="#hospital" class="toc-item"><span class="toc-num">11</span>국내 ADPKD 전문 의료기관 안내<span class="toc-arrow">→</span></a>
+      <a href="#daily" class="toc-item"><span class="toc-num">12</span>하루 루틴 예시<span class="toc-arrow">→</span></a>
+    </div>
+  </div>
+</div>
+
+<!-- 01 질환 이해 -->
+<div id="understanding" class="strip">01 · 질환 이해하기</div>
+<div class="page">
+  <div class="section-header">
+    <div class="section-icon icon-red">🫘</div>
+    <div class="section-title-wrap">
+      <div class="eyebrow">About ADPKD</div>
+      <h2>다낭성신장병이란<br>무엇인가</h2>
+    </div>
+  </div>
+  <div class="personal-note">
+    <div class="note-label">나에게 해당되는 상황</div>
+    <p>유전성 ADPKD(상염색체 우성 다낭성신장병)로, <strong>가족력이 있는 유형</strong>입니다. PKD1 또는 PKD2 유전자 변이에 의해 신장에 물혹(낭종)이 서서히 자라는 진행성 질환입니다. 30대 중반인 지금은 낭종이 성장하는 중요한 시기이며, <strong>생활 습관 관리가 진행 속도에 직접적인 영향을 미칩니다.</strong></p>
+  </div>
+  <div class="cards cards-2">
+    <div class="card">
+      <div class="card-title">🔍 질환의 특징</div>
+      <ul>
+        <li><span class="dot">·</span>양쪽 신장 모두에 낭종 발생</li>
+        <li><span class="dot">·</span>낭종은 시간이 지남에 따라 서서히 커짐</li>
+        <li><span class="dot">·</span>커진 낭종이 정상 신장 조직 압박</li>
+        <li><span class="dot">·</span>30~40대부터 증상이 나타나기 시작</li>
+        <li><span class="dot">·</span>고혈압이 흔히 동반됨</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">⚠️ 주의해야 할 증상</div>
+      <ul>
+        <li><span class="dot">·</span>옆구리 또는 허리 통증</li>
+        <li><span class="dot">·</span>혈뇨 (소변에 피가 섞임)</li>
+        <li><span class="dot">·</span>반복적인 요로감염</li>
+        <li><span class="dot">·</span>복부 팽만감 또는 덩어리 느낌</li>
+        <li><span class="dot">·</span>갑작스럽게 심한 두통 (뇌동맥류 관련)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="alert alert-gold">
+    <strong>💡 지금 이 시기가 중요한 이유</strong><br>
+    ADPKD는 현재 완치가 없지만, 생활 습관 관리와 정기 모니터링으로 진행 속도를 늦출 수 있습니다. 30대 중반인 지금부터의 관리가 이후 40~50대 신장 기능 유지에 결정적입니다.
+  </div>
+</div>
+
+<!-- 02 핵심 생활수칙 -->
+<div id="dodonts" class="strip">02 · 반드시 지켜야 할 핵심 생활수칙</div>
+<div class="page">
+  <div class="section-header">
+    <div class="section-icon icon-red">📋</div>
+    <div class="section-title-wrap">
+      <div class="eyebrow">Do's & Don'ts</div>
+      <h2>오늘부터 바로<br>실천할 생활 수칙</h2>
+    </div>
+  </div>
+  <div class="alert alert-sage">
+    <strong>✅ 왜 여기에 배치했나요?</strong><br>
+    가장 중요한 행동 원칙을 먼저 파악하고, 이후 섹션에서 각 항목의 상세 이유와 방법을 확인하세요. 이 수칙들은 ADPKD 관리의 핵심입니다.
+  </div>
+  <div style="margin-bottom:16px;font-size:14px;font-weight:600;color:var(--sage);">✅ 꼭 해야 할 것</div>
+  <div class="checklist" style="margin-bottom:32px;">
+    <div class="check-item"><div class="check-icon check-green">1</div><div><strong>하루 2~2.5L 수분 섭취</strong> — 낭종 성장 억제의 가장 확실한 방법. 물병을 항상 책상에 두세요.</div></div>
+    <div class="check-item"><div class="check-icon check-green">2</div><div><strong>정기 혈압 측정</strong> — 집에 혈압계 구비, 아침·저녁 측정 후 기록. 목표 130/80 mmHg 미만.</div></div>
+    <div class="check-item"><div class="check-icon check-green">3</div><div><strong>6개월~1년마다 신장내과 정기 검진</strong> — eGFR·낭종 크기·혈압 추세를 전문의와 함께 확인.</div></div>
+    <div class="check-item"><div class="check-icon check-green">4</div><div><strong>저나트륨 식단 유지</strong> — 하루 나트륨 2,000mg 이하. 싱겁게 먹는 습관이 혈압과 신장 모두 보호.</div></div>
+    <div class="check-item"><div class="check-icon check-green">5</div><div><strong>규칙적인 가벼운 유산소 운동</strong> — 주 3회 이상, 30분 걷기부터 시작. 혈압·스트레스 동시 관리.</div></div>
+    <div class="check-item"><div class="check-icon check-green">6</div><div><strong>수면 규칙성 확보</strong> — 매일 같은 시간에 자고 일어나기. 7~8시간 목표.</div></div>
+    <div class="check-item"><div class="check-icon check-green">7</div><div><strong>혈뇨·심한 옆구리 통증 발생 시 즉시 병원 방문</strong> — 낭종 파열·감염 가능성, 지체하지 마세요.</div></div>
+  </div>
+  <div style="margin-bottom:16px;font-size:14px;font-weight:600;color:var(--terracotta);">❌ 절대 하지 말아야 할 것</div>
+  <div class="checklist">
+    <div class="check-item"><div class="check-icon check-red">!</div><div><strong>NSAIDs (이부프로펜·나프록센 등) 상시 복용 금지</strong> — 신장 혈류를 직접 감소시킴. 진통제는 반드시 의사 상담 후 아세트아미노펜 계열로.</div></div>
+    <div class="check-item"><div class="check-icon check-red">!</div><div><strong>건강보조식품 무분별 복용 금지</strong> — 일부 한약재·고용량 비타민C·크레아틴은 신장에 부담. 복용 전 반드시 신장내과 의사 확인.</div></div>
+    <div class="check-item"><div class="check-icon check-red">!</div><div><strong>조영제 CT 전 반드시 신장 기능 고지</strong> — 조영제는 신장 기능 저하 위험. 모든 과에서 ADPKD 사실을 미리 알리세요.</div></div>
+    <div class="check-item"><div class="check-icon check-red">!</div><div><strong>탈수 상태 방치 금지</strong> — 운동 후·폭염 시·음주 후 반드시 수분 보충. 탈수는 낭종 성장 촉진.</div></div>
+    <div class="check-item"><div class="check-icon check-red">!</div><div><strong>복부에 직접적인 충격을 주는 활동 금지</strong> — 격투기·복부 압박 운동 등 낭종 파열 위험.</div></div>
+    <div class="check-item"><div class="check-icon check-red">!</div><div><strong>흡연 절대 금지</strong> — 현재 비흡연 중이시니 이 상태를 반드시 유지하세요.</div></div>
+  </div>
+</div>
+
+<!-- 03 수분 -->
+<div id="water" class="strip">03 · 수분 섭취 — 가장 중요한 항목</div>
+<div class="page">
+  <div class="section-header">
+    <div class="section-icon icon-blue">💧</div>
+    <div class="section-title-wrap">
+      <div class="eyebrow">Hydration</div>
+      <h2>물 마시기 —<br>신장을 지키는<br>첫 번째 습관</h2>
+    </div>
+  </div>
+  <div class="alert alert-red">
+    <strong>🚨 현재 상태 주목:</strong> 물 섭취량이 적다고 하셨습니다. ADPKD 환자에게 충분한 수분 섭취는 바소프레신(낭종 성장 촉진 호르몬) 억제에 직접 효과가 있어 <strong>가장 중요한 생활 습관 중 하나</strong>입니다.
+  </div>
+  <div class="stat-row">
+    <div class="stat-box"><div class="stat-num">2.5L</div><div class="stat-unit">하루 목표 수분량<br>(소변이 연한 노란색)</div></div>
+    <div class="stat-box"><div class="stat-num">8~10</div><div class="stat-unit">하루 물 잔 수<br>(200ml 기준)</div></div>
+    <div class="stat-box"><div class="stat-num">30min</div><div class="stat-unit">기상 후 첫 물 마시기<br>권장 시간 이내</div></div>
+  </div>
+  <div class="cards cards-2">
+    <div class="do-card">
+      <div class="card-title">✅ 좋은 음료</div>
+      <ul>
+        <li><span class="dot dot-sage">·</span>물 (가장 중요, 기본)</li>
+        <li><span class="dot dot-sage">·</span>보리차, 옥수수수염차</li>
+        <li><span class="dot dot-sage">·</span>둥굴레차 (카페인 없음)</li>
+        <li><span class="dot dot-sage">·</span>레몬물 (구연산이 요로결석 예방)</li>
+        <li><span class="dot dot-sage">·</span>무가당 허브티</li>
+      </ul>
+    </div>
+    <div class="dont-card">
+      <div class="card-title">❌ 줄여야 할 음료</div>
+      <ul>
+        <li><span class="dot">·</span>커피 (하루 1잔 이하로 제한)</li>
+        <li><span class="dot">·</span>탄산음료, 에너지드링크</li>
+        <li><span class="dot">·</span>고당분 주스 (과당은 낭종 성장 관련)</li>
+        <li><span class="dot">·</span>카페인 과다 차 (녹차 다량)</li>
+        <li><span class="dot">·</span>알코올 (별도 섹션 참고)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="alert alert-sage">
+    <strong>💧 실천 팁:</strong> 책상에 <span class="highlight">1L 물병</span>을 두고 오전에 한 병, 오후에 한 병 마시는 루틴을 만드세요. 스마트폰 알림을 1~2시간마다 설정하는 것도 효과적입니다.
+  </div>
+</div>
+
+<!-- 04 식사 -->
+<div id="food" class="strip">04 · 식사 &amp; 영양 관리</div>
+<div class="page">
+  <div class="section-header">
+    <div class="section-icon icon-gold">🥗</div>
+    <div class="section-title-wrap">
+      <div class="eyebrow">Nutrition</div>
+      <h2>신장을 보호하는<br>식사 원칙</h2>
+    </div>
+  </div>
+  <div class="personal-note">
+    <div class="note-label">현재 상태</div>
+    <p>식사량이 적다고 하셨습니다. 키 167cm, 체중 50kg으로 BMI 약 17.9로 <strong>저체중에 해당</strong>합니다. 적게 먹더라도 <strong>질 좋은 영양소</strong>를 챙기는 것이 핵심입니다.</p>
+  </div>
+  <div class="cards cards-3">
+    <div class="card">
+      <div class="card-title">🧂 나트륨</div>
+      <ul>
+        <li><span class="dot">·</span>하루 2,000mg 이하 목표</li>
+        <li><span class="dot">·</span>고혈압 예방에 핵심</li>
+        <li><span class="dot">·</span>가공식품·라면·국물 자제</li>
+        <li><span class="dot">·</span>외식 시 소스·국물 절제</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">🥩 단백질</div>
+      <ul>
+        <li><span class="dot">·</span>하루 체중×0.8g 기준 (~40g)</li>
+        <li><span class="dot">·</span>과다 섭취 시 신장 부담↑</li>
+        <li><span class="dot">·</span>식물성 단백질 선호</li>
+        <li><span class="dot">·</span>달걀·두부·콩류 활용</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">🍫 인·칼륨</div>
+      <ul>
+        <li><span class="dot">·</span>신장 기능 정상이면 제한 불필요</li>
+        <li><span class="dot">·</span>검사 수치 변화 시 재조정</li>
+        <li><span class="dot">·</span>가공치즈·콜라 등 인 많음</li>
+        <li><span class="dot">·</span>의사 지시 없이 과도한 제한 ×</li>
+      </ul>
+    </div>
+  </div>
+  <div style="margin-bottom:16px;font-size:13px;font-weight:600;color:var(--brown);">✅ 적극 권장 식품</div>
+  <div class="food-grid">
+    <div class="food-tag food-good">🫐 베리류<br><small>항산화, 낭종 억제</small></div>
+    <div class="food-tag food-good">🥦 브로콜리<br><small>항염증, 비타민C</small></div>
+    <div class="food-tag food-good">🐟 등푸른 생선<br><small>오메가3, 항염</small></div>
+    <div class="food-tag food-good">🥑 아보카도<br><small>건강한 지방, 칼륨</small></div>
+    <div class="food-tag food-good">🧅 마늘·양파<br><small>항산화, 혈압 조절</small></div>
+    <div class="food-tag food-good">🌿 올리브오일<br><small>항염증 지방산</small></div>
+    <div class="food-tag food-good">🥬 잎채소<br><small>엽산, 마그네슘</small></div>
+    <div class="food-tag food-good">🌾 귀리<br><small>식이섬유, 혈당 안정</small></div>
+    <div class="food-tag food-good">🥚 달걀<br><small>고품질 단백질</small></div>
+  </div>
+  <div class="alert alert-gold">
+    <strong>⚠️ 고구마 안내:</strong> 고구마는 칼륨 함량이 높은 편입니다 (중간 크기 1개 기준 약 540mg). 신장 기능이 정상이라면 적당량은 괜찮지만, ADPKD는 신장 기능이 저하될 수 있어 <strong>주 2~3회 소량 섭취를 권장</strong>하며 아래 주의 식품으로 분류합니다.
+  </div>
+  <div style="margin-bottom:16px;font-size:13px;font-weight:600;color:var(--brown);">⚠️ 제한하거나 주의할 식품</div>
+  <div class="food-grid">
+    <div class="food-tag food-bad">🍜 라면·가공면<br><small>나트륨 과다</small></div>
+    <div class="food-tag food-bad">🥓 가공육류<br><small>인·나트륨·방부제</small></div>
+    <div class="food-tag food-bad">🧃 과당 음료<br><small>낭종 성장 촉진</small></div>
+    <div class="food-tag food-bad">🍔 패스트푸드<br><small>나트륨·포화지방</small></div>
+    <div class="food-tag food-bad">🧂 짠 반찬류<br><small>김치·젓갈 과다 주의</small></div>
+    <div class="food-tag food-bad">🍰 고당분 디저트<br><small>과당이 낭종 성장 관련</small></div>
+    <div class="food-tag food-ok">🍠 고구마<br><small>칼륨 높음, 소량만</small></div>
+    <div class="food-tag food-ok">🥩 붉은 육류<br><small>주 2회 이하 적정량</small></div>
+    <div class="food-tag food-ok">🧀 유제품<br><small>적정량은 가능</small></div>
+  </div>
+  <div class="alert alert-sage">
+    <strong>🍽️ 식사량이 적은 분께:</strong> 견과류·아보카도·달걀 같은 소량으로도 영양가 있는 식품을 활용하고, 아침 식사는 절대 거르지 마세요.
+  </div>
+</div>
+
+<!-- 05 영양제 -->
+<div id="supplements" class="strip">05 · 영양제 가이드</div>
+<div class="page">
+  <div class="section-header">
+    <div class="section-icon icon-green">💊</div>
+    <div class="section-title-wrap">
+      <div class="eyebrow">Supplements</div>
+      <h2>ADPKD 환자를 위한<br>영양제 완전 가이드</h2>
+    </div>
+  </div>
+  <div class="alert alert-red">
+    <strong>🚨 반드시 읽어주세요:</strong> 영양제는 천연이라도 신장에 부담을 줄 수 있습니다. 아래 정보는 일반적인 가이드라인이며, <strong>새로운 영양제 복용 전 반드시 신장내과 의사와 상담</strong>하세요. 특히 eGFR 수치에 따라 용량 조정이 필요합니다.
+  </div>
+
+  <div style="margin-bottom:16px;font-size:14px;font-weight:700;color:#2D6B38;">✅ 적극 권장 영양제</div>
+  <div class="supp-grid">
+    <div class="supp-card">
+      <div class="supp-header supp-header-good">
+        <div class="supp-name">🐟 오메가3 (EPA+DHA)</div>
+        <div class="supp-dose">1,000~2,000mg / 일</div>
+      </div>
+      <div class="supp-body">
+        <div class="supp-reason">항염증 효과로 낭종 주변 염증 억제에 도움. 혈압 및 중성지방 수치 개선. 심혈관 보호 효과도 있어 ADPKD 환자에게 특히 유익합니다.</div>
+        <div class="supp-tip">💡 식사 후 복용 권장. EPA+DHA 합계 기준 1,000mg 이상 제품 선택. 혈액 응고제 복용 시 의사 상담 필요.</div>
+      </div>
+    </div>
+    <div class="supp-card">
+      <div class="supp-header supp-header-good">
+        <div class="supp-name">☀️ 비타민D3</div>
+        <div class="supp-dose">1,000~2,000 IU / 일</div>
+      </div>
+      <div class="supp-body">
+        <div class="supp-reason">ADPKD 환자는 신장 기능 저하로 비타민D 활성화가 어려워 결핍이 흔합니다. 면역 기능, 뼈 건강, 혈압 조절에 관여합니다.</div>
+        <div class="supp-tip">💡 혈액검사로 25(OH)D 수치 확인 후 용량 결정 권장. 칼슘과 함께 복용 시 효과 상승. 고용량(5,000 IU 이상)은 의사 처방 하에만.</div>
+      </div>
+    </div>
+    <div class="supp-card">
+      <div class="supp-header supp-header-good">
+        <div class="supp-name">🌿 마그네슘</div>
+        <div class="supp-dose">200~350mg / 일</div>
+      </div>
+      <div class="supp-body">
+        <div class="supp-reason">혈압 조절, 수면 개선, 근육 이완, 스트레스 완화에 효과적. 요로결석 예방에도 도움. 사무직 직장인에게 특히 권장됩니다.</div>
+        <div class="supp-tip">💡 글리시네이트 또는 말레이트 형태가 흡수율 높음. 취침 전 복용 시 수면 개선 효과. 신장 기능 저하 시 용량 조정 필요.</div>
+      </div>
+    </div>
+    <div class="supp-card">
+      <div class="supp-header supp-header-good">
+        <div class="supp-name">🍃 코엔자임Q10 (CoQ10)</div>
+        <div class="supp-dose">100~200mg / 일</div>
+      </div>
+      <div class="supp-body">
+        <div class="supp-reason">세포 에너지 생성 지원, 항산화 효과, 혈압 강하에 도움. 신장 세포 보호 효과가 연구에서 확인되었습니다. 피로감 개선에도 효과적.</div>
+        <div class="supp-tip">💡 지용성이므로 식사와 함께 복용. 위비퀴놀(Ubiquinol) 형태가 흡수율 더 높음. 고용량 사용 시 의사 상담 권장.</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:16px;font-size:14px;font-weight:700;color:#8B6A00;margin-top:8px;">⚠️ 주의가 필요한 영양제 (소량·의사 상담 후 복용)</div>
+  <div class="supp-grid">
+    <div class="supp-card">
+      <div class="supp-header supp-header-caution">
+        <div class="supp-name">🌸 비타민C</div>
+        <div class="supp-dose">500mg 이하 / 일</div>
+      </div>
+      <div class="supp-body">
+        <div class="supp-reason">소량(500mg 이하)은 항산화 효과로 도움이 될 수 있으나, 고용량(1,000mg 이상)은 신장에서 옥살산으로 전환되어 옥살산 신결석 위험을 높이고 신장에 부담을 줄 수 있습니다.</div>
+        <div class="supp-warn">⚠️ 고용량(1,000mg 이상) 절대 금지. 시판 비타민C 제품 성분표 확인 필수.</div>
+      </div>
+    </div>
+    <div class="supp-card">
+      <div class="supp-header supp-header-caution">
+        <div class="supp-name">🦴 칼슘</div>
+        <div class="supp-dose">500mg 이하 / 일 (식품 포함)</div>
+      </div>
+      <div class="supp-body">
+        <div class="supp-reason">과다 보충 시 혈관 석회화, 신결석 위험 증가. 식품을 통한 칼슘 섭취가 우선이며, 보충제는 최소화 권장. 비타민D와 함께 복용하면 소량으로 효율적.</div>
+        <div class="supp-warn">⚠️ 별도 칼슘 보충제는 가능한 피하고, 비타민D 수치 개선 후 재평가 권장.</div>
+      </div>
+    </div>
+    <div class="supp-card">
+      <div class="supp-header supp-header-caution">
+        <div class="supp-name">🌱 프로바이오틱스</div>
+        <div class="supp-dose">1~10억 CFU / 일</div>
+      </div>
+      <div class="supp-body">
+        <div class="supp-reason">장내 미생물 개선으로 요독소 감소에 도움이 될 수 있습니다. 연구 단계이나 ADPKD 환자에게 부작용이 적고 장 건강에 긍정적입니다.</div>
+        <div class="supp-tip">💡 Lactobacillus, Bifidobacterium 계열 권장. 면역 억제제 복용 중이라면 의사 상담 필수.</div>
+      </div>
+    </div>
+    <div class="supp-card">
+      <div class="supp-header supp-header-caution">
+        <div class="supp-name">🌾 비타민B군 (B6, B12, 엽산)</div>
+        <div class="supp-dose">권장섭취량(RDA) 이내</div>
+      </div>
+      <div class="supp-body">
+        <div class="supp-reason">호모시스테인 수치 조절로 심혈관 보호. 에너지 대사, 신경계 건강에 필요. 단, 신장 기능 저하 시 B6, B12가 축적될 수 있어 주의가 필요합니다.</div>
+        <div class="supp-warn">⚠️ 고용량 단일 B6(50mg 이상) 장기 복용 시 신경 독성. RDA 이내 복합 B군 제품 선택.</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:16px;font-size:14px;font-weight:700;color:#8B2500;margin-top:8px;">❌ 복용하면 안 되는 영양제·성분</div>
+  <div class="supp-grid">
+    <div class="supp-card">
+      <div class="supp-header supp-header-danger">
+        <div class="supp-name">💪 크레아틴</div>
+        <div class="supp-dose">복용 금지</div>
+      </div>
+      <div class="supp-body">
+        <div class="supp-reason">근육 보충제로 널리 쓰이지만, 신장에서 크레아티닌으로 대사되어 신장에 직접적인 부담을 줍니다. 혈청 크레아티닌 수치를 인위적으로 올려 신장 기능 평가를 왜곡시킵니다.</div>
+        <div class="supp-warn">⚠️ ADPKD 환자 절대 금지. 운동 보조제 성분표에서 반드시 확인하세요.</div>
+      </div>
+    </div>
+    <div class="supp-card">
+      <div class="supp-header supp-header-danger">
+        <div class="supp-name">🌿 한약재 성분 (마황, 방풍통성산, 무분별한 생약)</div>
+        <div class="supp-dose">복용 금지</div>
+      </div>
+      <div class="supp-body">
+        <div class="supp-reason">일부 한약재는 신독성(신장 독성)이 있습니다. 아리스톨로크산(Aristolochic acid) 함유 한약재는 신장에 심각한 손상을 유발합니다. 한약은 천연이라도 반드시 한의사·신장내과 의사 모두와 상담하세요.</div>
+        <div class="supp-warn">⚠️ 다이어트 한약, 피부 미용 한약도 포함. 모든 한약 복용 전 신장내과 의사에게 먼저 알리세요.</div>
+      </div>
+    </div>
+    <div class="supp-card">
+      <div class="supp-header supp-header-danger">
+        <div class="supp-name">🔴 고용량 칼륨 보충제</div>
+        <div class="supp-dose">복용 금지</div>
+      </div>
+      <div class="supp-body">
+        <div class="supp-reason">신장 기능이 저하된 경우 혈중 칼륨이 쌓여 고칼륨혈증을 유발할 수 있습니다. 고칼륨혈증은 심부정맥으로 이어질 수 있는 위험한 상태입니다.</div>
+        <div class="supp-warn">⚠️ 전해질 보충제, 스포츠음료 고용량 주의. 현재 eGFR 정상이더라도 예방 차원에서 삼가세요.</div>
+      </div>
+    </div>
+    <div class="supp-card">
+      <div class="supp-header supp-header-danger">
+        <div class="supp-name">🌿 고용량 항산화제 (알파리포산, 셀레늄 고용량)</div>
+        <div class="supp-dose">단독 고용량 금지</div>
+      </div>
+      <div class="supp-body">
+        <div class="supp-reason">항산화 효과가 기대되나, 고용량에서는 오히려 산화 촉진(pro-oxidant) 효과로 전환될 수 있습니다. 알파리포산 고용량은 신장 기능 저하 환자에서 저혈당 위험도 있습니다.</div>
+        <div class="supp-warn">⚠️ 셀레늄은 하루 200mcg 이상 복용 금지. 알파리포산 단독 고용량 제품 주의.</div>
+      </div>
+    </div>
+  </div>
+  <div class="alert alert-gold">
+    <strong>📋 영양제 복용 전 체크리스트:</strong> ① 성분명 확인 (브랜드명 말고 성분 기준), ② eGFR 수치 확인 후 신장 기능에 맞는 용량 선택, ③ 현재 복용 중인 약과 상호작용 확인, ④ 신장내과 의사에게 복용 목록 공유. 영양제도 약입니다.
+  </div>
+</div>
+
+<!-- 06 운동 -->
+<div id="exercise" class="strip">06 · 운동 지침</div>
+<div class="page">
+  <div class="section-header">
+    <div class="section-icon icon-sage">🏃‍♀️</div>
+    <div class="section-title-wrap">
+      <div class="eyebrow">Exercise</div>
+      <h2>신장에 좋은<br>운동 시작하기</h2>
+    </div>
+  </div>
+  <div class="personal-note">
+    <div class="note-label">현재 상태 & 목표</div>
+    <p>현재 운동을 거의 안 하시고 사무직으로 장시간 앉아 계십니다. 규칙적인 유산소 운동은 <strong>혈압 조절, 체중 유지, 스트레스 감소</strong> 모두에 도움이 됩니다. 처음부터 무리하지 않고 <strong>주 3회, 30분 걷기</strong>부터 시작하세요.</p>
+  </div>
+  <div class="do-dont">
+    <div class="do-card">
+      <div class="card-title">✅ 권장 운동</div>
+      <ul>
+        <li><span class="dot dot-sage">·</span><strong>걷기</strong> — 가장 안전, 지금 당장 시작</li>
+        <li><span class="dot dot-sage">·</span><strong>수영 / 아쿠아로빅</strong> — 신장에 충격 없음</li>
+        <li><span class="dot dot-sage">·</span><strong>자전거 타기</strong> — 유산소·저충격</li>
+        <li><span class="dot dot-sage">·</span><strong>필라테스 / 요가</strong> — 코어 강화, 스트레스 해소</li>
+        <li><span class="dot dot-sage">·</span><strong>가벼운 근력 운동</strong> — 저중량 고반복</li>
+        <li><span class="dot dot-sage">·</span><strong>스트레칭</strong> — 매일 10분 이상</li>
+      </ul>
+    </div>
+    <div class="dont-card">
+      <div class="card-title">❌ 피해야 할 운동</div>
+      <ul>
+        <li><span class="dot">·</span><strong>고강도 복부 압박</strong> (낭종 파열 위험)</li>
+        <li><span class="dot">·</span><strong>격투기 · 복싱</strong> (신체 충격)</li>
+        <li><span class="dot">·</span><strong>무거운 역도</strong> (복압 과도 상승)</li>
+        <li><span class="dot">·</span><strong>번지점프 · 극한 스포츠</strong></li>
+        <li><span class="dot">·</span>탈수 환경에서의 과도한 운동</li>
+      </ul>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card">
+      <div class="card-title">📅 초보자 4주 시작 플랜</div>
+      <ul>
+        <li><span class="dot dot-sage">·</span><strong>1주차</strong> — 매일 10분 걷기 + 5분 스트레칭</li>
+        <li><span class="dot dot-sage">·</span><strong>2주차</strong> — 주 3회 20분 걷기 + 스트레칭</li>
+        <li><span class="dot dot-sage">·</span><strong>3주차</strong> — 주 3~4회 30분 빠른 걷기</li>
+        <li><span class="dot dot-sage">·</span><strong>4주차</strong> — 걷기 + 요가 or 수영 추가 선택</li>
+      </ul>
+    </div>
+  </div>
+  <div class="alert alert-gold">
+    <strong>💼 사무직 직장인 팁:</strong> 점심시간 20분 산책, 엘리베이터 대신 계단, 1~2시간마다 스트레칭. 앉아서 <strong>발목 돌리기, 어깨 스트레칭</strong>을 습관화하세요.
+  </div>
+</div>
+
+<!-- 07 수면 -->
+<div id="sleep" class="strip">07 · 수면 관리</div>
+<div class="page">
+  <div class="section-header">
+    <div class="section-icon icon-purple">🌙</div>
+    <div class="section-title-wrap">
+      <div class="eyebrow">Sleep</div>
+      <h2>수면 질을<br>높이는 방법</h2>
+    </div>
+  </div>
+  <div class="personal-note">
+    <div class="note-label">현재 상태</div>
+    <p>7시간 수면이지만 매일 불규칙합니다. <strong>수면 시간보다 규칙성이 더 중요</strong>합니다. 불규칙한 수면은 코르티솔 수치를 높여 혈압 상승, 면역 저하로 이어질 수 있습니다.</p>
+  </div>
+  <div class="stat-row">
+    <div class="stat-box"><div class="stat-num">7~8</div><div class="stat-unit">목표 수면 시간 (시간)</div></div>
+    <div class="stat-box"><div class="stat-num">±30</div><div class="stat-unit">취침·기상 오차 범위 (분)</div></div>
+    <div class="stat-box"><div class="stat-num">23:00</div><div class="stat-unit">권장 취침 시간 이전</div></div>
+  </div>
+  <div class="checklist">
+    <div class="check-item"><div class="check-icon check-green">✓</div><div><strong>취침 1시간 전 스마트폰·모니터 끄기</strong> — 블루라이트가 멜라토닌 분비를 방해합니다</div></div>
+    <div class="check-item"><div class="check-icon check-green">✓</div><div><strong>침실 온도 18~20°C 유지</strong> — 너무 더운 환경은 수면 질 저하</div></div>
+    <div class="check-item"><div class="check-icon check-green">✓</div><div><strong>취침 3시간 전 식사 마치기</strong> — 소화 부담이 수면 방해</div></div>
+    <div class="check-item"><div class="check-icon check-green">✓</div><div><strong>취침 전 따뜻한 목욕 또는 족욕</strong> — 부교감신경 활성화</div></div>
+    <div class="check-item"><div class="check-icon check-red">✗</div><div><strong>취침 전 카페인·알코올</strong> — 수면 구조를 파괴하고 자주 깨게 만듦</div></div>
+    <div class="check-item"><div class="check-icon check-red">✗</div><div><strong>침대에서 업무 관련 생각</strong> — 침대는 수면 전용 공간으로 조건화</div></div>
+    <div class="check-item"><div class="check-icon check-gold">→</div><div><strong>잠들기 어려울 때</strong> — 4-7-8 호흡법 (코로 4초 들이쉬고, 7초 참고, 입으로 8초 내쉬기)</div></div>
+  </div>
+</div>
+
+<!-- 08 스트레스 -->
+<div id="stress" class="strip">08 · 스트레스 관리</div>
+<div class="page">
+  <div class="section-header">
+    <div class="section-icon icon-rose">🧘‍♀️</div>
+    <div class="section-title-wrap">
+      <div class="eyebrow">Stress Management</div>
+      <h2>스트레스가 신장에<br>미치는 영향과 관리법</h2>
+    </div>
+  </div>
+  <div class="alert alert-red">
+    <strong>🚨 중요:</strong> 업무 스트레스가 많다고 하셨습니다. 만성 스트레스는 코르티솔·아드레날린 분비를 높여 <strong>혈압 상승 → 신장 혈관 손상 → 낭종 진행 가속</strong>으로 이어질 수 있습니다. 스트레스 관리는 선택이 아닌 치료의 일부입니다.
+  </div>
+  <div class="cards cards-2">
+    <div class="card">
+      <div class="card-title">🧠 즉각 효과 (5~10분)</div>
+      <ul>
+        <li><span class="dot dot-sage">·</span>복식 호흡 — 코로 4초, 배로 4초, 내쉬며 6초</li>
+        <li><span class="dot dot-sage">·</span>5분 명상 앱 활용 (Calm, Headspace)</li>
+        <li><span class="dot dot-sage">·</span>손목·목 스트레칭</li>
+        <li><span class="dot dot-sage">·</span>창문 밖 멀리 보기 (눈 휴식)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">🌱 장기 효과 (주 단위)</div>
+      <ul>
+        <li><span class="dot dot-sage">·</span>규칙적인 유산소 운동 (스트레스 호르몬 분해)</li>
+        <li><span class="dot dot-sage">·</span>취미 시간 확보 — 업무에서 완전히 분리되는 시간</li>
+        <li><span class="dot dot-sage">·</span>사회적 연결 — 친구·가족과의 대화</li>
+        <li><span class="dot dot-sage">·</span>자연 속 산책 (주말 공원·숲)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="alert alert-gold">
+    <strong>💼 엔지니어로서 업무 스트레스 관리:</strong> 포모도로 기법(25분 집중 + 5분 휴식)을 활용하세요. 퇴근 후 업무 연락에는 명확한 경계를 설정하는 것도 장기적으로 건강에 필수적입니다.
+  </div>
+</div>
+
+<!-- 09 음주 -->
+<div id="alcohol" class="strip">09 · 음주 지침</div>
+<div class="page">
+  <div class="section-header">
+    <div class="section-icon icon-red">🍷</div>
+    <div class="section-title-wrap">
+      <div class="eyebrow">Alcohol</div>
+      <h2>음주와<br>신장 건강</h2>
+    </div>
+  </div>
+  <div class="personal-note">
+    <div class="note-label">현재 상태</div>
+    <p>주 2회 맥주·와인을 드신다고 하셨습니다. ADPKD 환자에게 <strong>소량의 음주는 완전 금지가 아니지만</strong>, 신장에 부담을 주는 것은 사실입니다. 현실적인 조정을 권장합니다.</p>
+  </div>
+  <div class="cards cards-2">
+    <div class="card">
+      <div class="card-title">🍺 현실적인 음주 가이드라인</div>
+      <ul>
+        <li><span class="dot">·</span>주 2회 → <strong>주 1회 이하</strong>로 줄이는 것 목표</li>
+        <li><span class="dot">·</span>한 번에 맥주 1캔(355ml) 또는 와인 1잔(150ml) 이내</li>
+        <li><span class="dot">·</span>음주 전후 물 충분히 마시기</li>
+        <li><span class="dot">·</span>공복 음주 절대 금지</li>
+        <li><span class="dot">·</span>수면 직전 음주 금지</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">⚠️ 음주가 신장에 미치는 영향</div>
+      <ul>
+        <li><span class="dot">·</span>이뇨 작용으로 탈수 유발 → 낭종 성장 촉진</li>
+        <li><span class="dot">·</span>혈압 일시적 상승</li>
+        <li><span class="dot">·</span>신장 혈류량 변화</li>
+        <li><span class="dot">·</span>수면 질 저하 (REM 수면 방해)</li>
+        <li><span class="dot">·</span>약물 복용 중이면 상호작용 주의</li>
+      </ul>
+    </div>
+  </div>
+  <div class="alert alert-gold">
+    <strong>대안 제안:</strong> 소셜 모임에서 탄산수+레몬, 무알코올 맥주, 허브 소다 등을 활용해 보세요.
+  </div>
+</div>
+
+<!-- 10 검진 상세 -->
+<div id="checkup" class="strip">10 · 정기 검진 &amp; 검사 항목 상세 설명</div>
+<div class="page">
+  <div class="section-header">
+    <div class="section-icon icon-gold">🏥</div>
+    <div class="section-title-wrap">
+      <div class="eyebrow">Medical Monitoring</div>
+      <h2>각 검사 항목의<br>의미와 수치 기준</h2>
+    </div>
+  </div>
+  <div class="alert alert-sage">
+    <strong>📌 이 섹션을 꼭 읽어야 하는 이유:</strong> 검사 결과지를 받았을 때 수치가 무엇을 의미하는지, 어느 수준부터 주의해야 하는지 미리 알아두면 담당 의사와의 상담이 훨씬 효과적입니다.
+  </div>
+
+  <div class="exam-card">
+    <div class="exam-header">
+      <div class="exam-icon">🔬</div>
+      <div><div class="exam-name">eGFR — 사구체 여과율</div><div class="exam-sub">Estimated Glomerular Filtration Rate · 가장 핵심적인 신장 기능 지표</div></div>
+    </div>
+    <div class="exam-body">
+      <div class="exam-why"><strong>왜 확인하나요?</strong> 신장이 1분 동안 혈액을 얼마나 걸러내는지 보여주는 수치입니다. ADPKD에서 낭종이 커질수록 정상 신장 조직이 줄어들어 이 수치가 낮아집니다. 신장 기능의 전반적인 상태를 한 번에 파악할 수 있는 가장 중요한 검사입니다.</div>
+      <div class="exam-ranges">
+        <div class="range-box range-good"><div class="range-label">정상</div><div class="range-value">≥ 90</div><div class="range-desc">신장 기능 정상<br>(CKD 1단계)</div></div>
+        <div class="range-box range-warn"><div class="range-label">주의</div><div class="range-value">60 ~ 89</div><div class="range-desc">경도 저하<br>(CKD 2~3단계)<br>관리 강화 필요</div></div>
+        <div class="range-box range-danger"><div class="range-label">위험</div><div class="range-value">&lt; 60</div><div class="range-desc">중등도 이상 저하<br>(CKD 3단계 이상)<br>전문의 즉시 상담</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exam-card">
+    <div class="exam-header">
+      <div class="exam-icon">🧪</div>
+      <div><div class="exam-name">혈청 크레아티닌</div><div class="exam-sub">Serum Creatinine · 근육 대사 노폐물, 신장이 걸러내는 지표</div></div>
+    </div>
+    <div class="exam-body">
+      <div class="exam-why"><strong>왜 확인하나요?</strong> 크레아티닌은 근육이 에너지를 쓸 때 나오는 노폐물로, 정상 신장은 이것을 소변으로 배출합니다. 신장 기능이 떨어지면 혈액 속에 크레아티닌이 쌓여 수치가 올라갑니다. eGFR 계산에도 사용됩니다.</div>
+      <div class="exam-ranges">
+        <div class="range-box range-good"><div class="range-label">정상 (여성)</div><div class="range-value">0.5 ~ 1.1</div><div class="range-desc">mg/dL<br>신장 기능 정상</div></div>
+        <div class="range-box range-warn"><div class="range-label">주의</div><div class="range-value">1.1 ~ 1.5</div><div class="range-desc">mg/dL<br>경계 수준<br>추적 관찰 필요</div></div>
+        <div class="range-box range-danger"><div class="range-label">위험</div><div class="range-value">&gt; 1.5</div><div class="range-desc">mg/dL<br>신장 기능 저하<br>즉시 전문의 상담</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exam-card">
+    <div class="exam-header">
+      <div class="exam-icon">💊</div>
+      <div><div class="exam-name">소변 단백질 (미세알부민뇨)</div><div class="exam-sub">UACR · 신장 손상의 가장 이른 신호</div></div>
+    </div>
+    <div class="exam-body">
+      <div class="exam-why"><strong>왜 확인하나요?</strong> 건강한 신장은 단백질을 혈액 속에 유지합니다. 소변에 단백질이 나온다는 것은 신장 필터 기능(사구체)이 손상되고 있다는 신호입니다. 신장 손상을 가장 일찍 발견할 수 있는 검사입니다.</div>
+      <div class="exam-ranges">
+        <div class="range-box range-good"><div class="range-label">정상</div><div class="range-value">&lt; 30</div><div class="range-desc">mg/g<br>단백질 누출 없음</div></div>
+        <div class="range-box range-warn"><div class="range-label">주의</div><div class="range-value">30 ~ 300</div><div class="range-desc">mg/g<br>미세알부민뇨<br>신장 손상 초기 신호</div></div>
+        <div class="range-box range-danger"><div class="range-label">위험</div><div class="range-value">&gt; 300</div><div class="range-desc">mg/g<br>현성 단백뇨<br>즉시 전문의 상담</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exam-card">
+    <div class="exam-header">
+      <div class="exam-icon">❤️</div>
+      <div><div class="exam-name">혈압</div><div class="exam-sub">Blood Pressure · ADPKD 환자에서 가장 흔히 동반되는 이상</div></div>
+    </div>
+    <div class="exam-body">
+      <div class="exam-why"><strong>왜 확인하나요?</strong> ADPKD 환자는 낭종이 신장 혈관을 압박해 레닌-안지오텐신 시스템을 활성화시키며 고혈압이 발생하기 쉽습니다. 고혈압은 다시 신장 혈관을 손상시켜 악순환이 됩니다. 혈압을 130/80 미만으로 유지하는 것이 낭종 진행 속도를 늦추는 핵심입니다.</div>
+      <div class="exam-ranges">
+        <div class="range-box range-good"><div class="range-label">목표</div><div class="range-value">&lt; 130/80</div><div class="range-desc">mmHg<br>ADPKD 환자<br>목표 혈압</div></div>
+        <div class="range-box range-warn"><div class="range-label">주의</div><div class="range-value">130~139 / 80~89</div><div class="range-desc">mmHg<br>고혈압 전단계<br>생활습관 강화</div></div>
+        <div class="range-box range-danger"><div class="range-label">위험</div><div class="range-value">≥ 140/90</div><div class="range-desc">mmHg<br>고혈압 진단<br>약물 치료 필요</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exam-card">
+    <div class="exam-header">
+      <div class="exam-icon">🖥️</div>
+      <div><div class="exam-name">신장 초음파 / MRI (낭종 크기)</div><div class="exam-sub">Total Kidney Volume (TKV) · 진행 속도의 핵심 영상 지표</div></div>
+    </div>
+    <div class="exam-body">
+      <div class="exam-why"><strong>왜 확인하나요?</strong> 신장 전체 부피(TKV)의 변화를 추적해 ADPKD 진행 속도를 파악합니다. 혈액 수치가 정상이더라도 낭종은 계속 자랄 수 있어 영상 검사가 필수입니다. 또한 톨밥탄 치료 대상 여부 결정에도 사용됩니다.</div>
+      <div class="exam-ranges">
+        <div class="range-box range-good"><div class="range-label">낮은 위험</div><div class="range-value">연간 &lt;5% 증가</div><div class="range-desc">진행 느림<br>현재 관리 유지</div></div>
+        <div class="range-box range-warn"><div class="range-label">중간 위험</div><div class="range-value">연간 5~8% 증가</div><div class="range-desc">관리 강화 필요<br>약물 치료 검토</div></div>
+        <div class="range-box range-danger"><div class="range-label">높은 위험</div><div class="range-value">연간 &gt;8% 증가</div><div class="range-desc">빠른 진행<br>톨밥탄 치료 상담</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert alert-red">
+    <strong>🚨 즉시 응급실 방문이 필요한 증상:</strong> ① 갑자기 심한 두통 (뇌동맥류 관련), ② 혈뇨 + 극심한 옆구리 통증, ③ 고열 + 옆구리 통증 (낭종 감염/파열 의심), ④ 혈압 180/110 이상
+  </div>
+  <div class="alert alert-gold">
+    <strong>💊 톨밥탄(Tolvaptan) 치료 상담:</strong> ADPKD 진행 억제를 위해 국내에서도 사용 가능한 약물입니다. 낭종 크기 및 신장 기능에 따라 적응증 여부를 담당 신장내과 의사와 반드시 상담해 보세요.
+  </div>
+  <div class="card">
+    <div class="card-title">📊 집에서 스스로 모니터링할 항목</div>
+    <ul>
+      <li><span class="dot dot-gold">·</span>혈압 — 아침 기상 후·저녁 취침 전 측정. 같은 시간·같은 팔·앉은 자세에서 측정</li>
+      <li><span class="dot dot-gold">·</span>소변 색깔 — 연한 노란색=정상 / 진한 노란색=물 더 마시기 / 붉은색=즉시 병원</li>
+      <li><span class="dot dot-gold">·</span>체중 변화 — 1주일 내 2kg 이상 갑자기 늘면 부종 가능성, 병원 상담</li>
+      <li><span class="dot dot-gold">·</span>두통·피로감의 빈도 변화 — 혈압과 연관 가능, 날짜와 함께 기록</li>
+    </ul>
+  </div>
+</div>
+
+<!-- 11 병원 -->
+<div id="hospital" class="strip">11 · 국내 ADPKD 전문 의료기관 안내</div>
+<div class="page">
+  <div class="section-header">
+    <div class="section-icon icon-teal">🏨</div>
+    <div class="section-title-wrap">
+      <div class="eyebrow">Medical Institutions</div>
+      <h2>국내 신장내과<br>주요 상급종합병원</h2>
+    </div>
+  </div>
+  <div class="alert alert-gold">
+    <strong>📌 안내 기준:</strong> 신장내과 분야에서 상위권으로 평가받는 상급종합병원입니다. ADPKD는 희귀질환이므로 <strong>희귀질환센터 또는 신장내과 전문 클리닉</strong> 보유 기관에서 진료받는 것이 유리합니다. 예약 전 병원 홈페이지에서 담당 교수 전문 분야를 직접 확인하세요.
+  </div>
+
+  <div class="hospital-card">
+    <div class="hospital-header">
+      <div><div class="hospital-name">서울아산병원</div><div style="font-size:13px;color:var(--muted);margin-top:3px;">서울 송파구 올림픽로43길 43</div></div>
+      <div class="hospital-badge">상급종합병원</div>
+    </div>
+    <div class="hospital-info">
+      <span>🔬 신장내과 전문 클리닉 운영, 다낭성신장 환자 다수 경험 보유</span>
+      <span>📋 희귀질환센터 보유 — 산정특례 적용 상담 가능</span>
+      <span>📞 예약: 1688-7575 / 온라인 예약 가능</span>
+    </div>
+    <div class="hospital-tip">💡 초진 시 "다낭성신장병(ADPKD)" 희귀질환 등록 여부를 함께 문의하세요. 산정특례 적용 시 본인 부담금이 크게 줄어듭니다.</div>
+  </div>
+
+  <div class="hospital-card">
+    <div class="hospital-header">
+      <div><div class="hospital-name">삼성서울병원</div><div style="font-size:13px;color:var(--muted);margin-top:3px;">서울 강남구 일원로 81</div></div>
+      <div class="hospital-badge">상급종합병원</div>
+    </div>
+    <div class="hospital-info">
+      <span>🔬 신장내과 세부 전문 클리닉 운영</span>
+      <span>📋 유전성 신장질환 관련 유전상담 연계 가능</span>
+      <span>📞 예약: 1599-3114 / 온라인 예약 가능</span>
+    </div>
+    <div class="hospital-tip">💡 ADPKD는 유전성 질환이므로 가족 검사가 필요할 수 있습니다. 유전상담 연계 가능 여부를 문의해 보세요.</div>
+  </div>
+
+  <div class="hospital-card">
+    <div class="hospital-header">
+      <div><div class="hospital-name">세브란스병원 (연세의료원)</div><div style="font-size:13px;color:var(--muted);margin-top:3px;">서울 서대문구 연세로 50-1</div></div>
+      <div class="hospital-badge">상급종합병원</div>
+    </div>
+    <div class="hospital-info">
+      <span>🔬 신장내과 희귀신장질환 클리닉 보유</span>
+      <span>📋 ADPKD 임상연구 활발히 참여 중인 기관</span>
+      <span>📞 예약: 1599-1004 / 온라인 예약 가능</span>
+    </div>
+    <div class="hospital-tip">💡 임상연구(Clinical Trial) 참여 기회가 있을 수 있습니다. 신약이나 새로운 치료법을 빨리 접할 수 있는 장점이 있으니 담당 교수에게 문의해 보세요.</div>
+  </div>
+
+  <div class="hospital-card">
+    <div class="hospital-header">
+      <div><div class="hospital-name">서울대학교병원</div><div style="font-size:13px;color:var(--muted);margin-top:3px;">서울 종로구 대학로 101</div></div>
+      <div class="hospital-badge">상급종합병원</div>
+    </div>
+    <div class="hospital-info">
+      <span>🔬 신장내과 전문 진료, 희귀난치성질환 거점 병원</span>
+      <span>📋 희귀질환 헬프라인 및 지원 연계 가능</span>
+      <span>📞 예약: 1588-5700 / 온라인 예약 가능</span>
+    </div>
+    <div class="hospital-tip">💡 국가지정 희귀질환 거점 병원으로, 관련 지원 제도 안내 및 연계 서비스를 받을 수 있습니다.</div>
+  </div>
+
+  <div class="hospital-card">
+    <div class="hospital-header">
+      <div><div class="hospital-name">분당서울대학교병원</div><div style="font-size:13px;color:var(--muted);margin-top:3px;">경기 성남시 분당구 구미로 173번길 82</div></div>
+      <div class="hospital-badge">상급종합병원</div>
+    </div>
+    <div class="hospital-info">
+      <span>🔬 신장내과 세부 전문 진료, 경기 남부권 거점</span>
+      <span>📋 서울대병원 네트워크로 연계 진료 가능</span>
+      <span>📞 예약: 1588-3369 / 온라인 예약 가능</span>
+    </div>
+    <div class="hospital-tip">💡 경기도 거주 시 서울 병원 대비 대기 시간이 짧을 수 있습니다. 의정부 인근이라면 고려해 볼 만한 옵션입니다.</div>
+  </div>
+
+  <div class="cards cards-2" style="margin-top:24px;">
+    <div class="card">
+      <div class="card-title">📋 병원 방문 시 준비사항</div>
+      <ul>
+        <li><span class="dot dot-gold">·</span>이전 혈액검사·영상 결과지 지참</li>
+        <li><span class="dot dot-gold">·</span>현재 복용 약물·영양제 목록 작성</li>
+        <li><span class="dot dot-gold">·</span>가족력 정보 정리 (부모·형제 이환 여부)</li>
+        <li><span class="dot dot-gold">·</span>증상 일지 (통증·혈뇨 발생 날짜·빈도)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">💰 산정특례 제도 활용</div>
+      <ul>
+        <li><span class="dot dot-gold">·</span>ADPKD는 희귀질환으로 산정특례 대상</li>
+        <li><span class="dot dot-gold">·</span>등록 시 외래·입원 본인 부담 10%</li>
+        <li><span class="dot dot-gold">·</span>담당 의사에게 신청 방법 문의</li>
+        <li><span class="dot dot-gold">·</span>건강보험심사평가원(1644-2000) 안내</li>
+      </ul>
+    </div>
+  </div>
+  <div class="alert alert-sage">
+    <strong>🔍 병원 찾는 방법:</strong> 건강보험심사평가원 홈페이지(www.hira.or.kr) → 병원·약국 → 병원 평가정보 → 신장질환 항목에서 지역별 우수 기관을 확인할 수 있습니다.
+  </div>
+</div>
+
+<!-- 12 하루 루틴 -->
+<div id="daily" class="strip">12 · 하루 루틴 예시</div>
+<div class="page">
+  <div class="section-header">
+    <div class="section-icon icon-sage">📅</div>
+    <div class="section-title-wrap">
+      <div class="eyebrow">Daily Routine</div>
+      <h2>사무직 엔지니어를 위한<br>이상적인 하루</h2>
+    </div>
+  </div>
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-time">07:00 — 기상</div>
+      <div class="timeline-content">기상 직후 물 한 컵(200~300ml) 마시기. 혈압 측정 (앉아서 5분 안정 후). 가벼운 기상 스트레칭 10분.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-time">07:30 — 아침 식사 + 영양제</div>
+      <div class="timeline-content">절대 거르지 않기. 오트밀 + 베리류 + 견과류, 또는 달걀·채소 스크램블 + 통곡물 빵. 커피는 1잔까지. 오메가3·비타민D·마그네슘은 식사와 함께 복용.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-time">09:00 — 업무 시작</div>
+      <div class="timeline-content">책상에 1L 물병 두고 오전 내 마시기 목표. 포모도로 기법으로 25분 집중 + 5분 자리 이탈 스트레칭.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-time">12:00 — 점심</div>
+      <div class="timeline-content">저나트륨 식단. 국물 적게, 채소 풍부하게. 식후 20분 산책 (업무 스트레스 해소 + 운동량 확보).</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-time">14:00 — 오후 업무</div>
+      <div class="timeline-content">오후에도 물 1L 추가 목표. 2시간마다 자리에서 일어나 1~2분 스트레칭. 카페인 추가 섭취 자제.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-time">18:00 — 퇴근</div>
+      <div class="timeline-content">퇴근 후 업무 알림 끄기. 주 3회 이상: 30분 걷기 또는 수영/요가 등 운동.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-time">19:00 — 저녁 식사</div>
+      <div class="timeline-content">저나트륨, 적당한 단백질. 과식보다 적당량. 음주하는 날이라면 물을 더 많이 마시는 날로 지정.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-time">21:30 — 취침 준비</div>
+      <div class="timeline-content">스마트폰·모니터 내려놓기. 따뜻한 목욕 또는 족욕. 마그네슘은 취침 전 복용해도 좋음. 가벼운 스트레칭 또는 명상 5분.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-time">22:30~23:00 — 취침</div>
+      <div class="timeline-content">저녁 혈압 측정 후 취침. 목표: 매일 같은 시간. 주 5일 이상 이 루틴 지키기.</div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div style="margin-bottom:12px;font-size:14px;color:#7A6E64;">
+    <strong>채원이의 건강한 하루하루</strong> — ADPKD 맞춤 생활지침서 · 2026년 4월
+  </div>
+  <div>본 지침서는 일반적인 건강 정보를 바탕으로 작성되었으며, 의학적 진단 및 처방을 대체하지 않습니다.<br>
+  모든 생활 습관 변화 및 약물·영양제 관련 결정은 반드시 담당 신장내과 전문의와 상의하시기 바랍니다.<br>
+  <strong>오늘의 작은 습관이 미래의 신장 건강을 지킵니다.</strong></div>
+</footer>
+
+</body>
+</html>
